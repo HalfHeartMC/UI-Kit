@@ -15,3 +15,4 @@
 - Node tree with a mutation log, and HTML parsing checked against Firefox.
 - html5ever is patched so every saved parsing case matches Firefox.
 - html5ever patched locally so every saved parsing case matches Firefox.
+- The patched parser is now the fork html5gobrrrrr.

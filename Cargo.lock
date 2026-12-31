@@ -73,7 +73,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "html5ever"
+name = "html5gobrrrrr"
 version = "0.40.1"
 dependencies = [
  "log",
@@ -533,7 +533,7 @@ dependencies = [
 name = "ui-markup"
 version = "0.1.0"
 dependencies = [
- "html5ever",
+ "html5gobrrrrr",
  "serde_json",
  "ui-diag",
  "ui-tree",
