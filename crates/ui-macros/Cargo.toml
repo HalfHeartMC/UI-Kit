@@ -1,0 +1,9 @@
+[package]
+name = "ui-macros"
+description = "Procedural macros."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-events = { path = "../ui-events" }

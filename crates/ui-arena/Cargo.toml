@@ -1,0 +1,6 @@
+[package]
+name = "ui-arena"
+description = "Generic arena with generational IDs."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

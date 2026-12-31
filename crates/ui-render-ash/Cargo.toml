@@ -1,0 +1,9 @@
+[package]
+name = "ui-render-ash"
+description = "The Vulkan backend."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-render = { path = "../ui-render" }

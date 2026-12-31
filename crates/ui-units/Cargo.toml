@@ -1,0 +1,6 @@
+[package]
+name = "ui-units"
+description = "App units, device pixels, rounding and snapping rules."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

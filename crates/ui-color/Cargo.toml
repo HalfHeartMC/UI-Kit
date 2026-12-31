@@ -1,0 +1,6 @@
+[package]
+name = "ui-color"
+description = "Color types, parsing, premultiplication and interpolation."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

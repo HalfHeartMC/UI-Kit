@@ -1,0 +1,9 @@
+[package]
+name = "ui-dev"
+description = "Profiler overlay and hot reload watcher."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-host = { path = "../ui-host" }

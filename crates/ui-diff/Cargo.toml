@@ -1,0 +1,6 @@
+[package]
+name = "ui-diff"
+description = "Pixel, box and style comparison."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

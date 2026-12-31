@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+body { margin: 0; font: 16px/20px "DejaVu Sans"; }
+#wrap { width: 123.4px; }
+#mono { font-family: "DejaVu Sans Mono"; }
+#flex { display: flex; width: 200px; }
+#pseudo::before { content: "before "; padding: 0 3px; }
+#anon { width: 150px; }
+#wrap, #flex, #pseudo, #anon { background: #eee; }
+</style>
+<div id="wrap">office waffle <span id="span">mixed <b id="mono">mono words</b> that wrap across lines</span></div>
+<div id="flex">bare text<div id="item">item</div></div>
+<div id="pseudo">after</div>
+<div id="anon">first<p id="block">block</p>last</div>

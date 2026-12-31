@@ -1,0 +1,9 @@
+[package]
+name = "ui-css"
+description = "Stylesheets, selectors and the cascade."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-css-adapter = { path = "../ui-css-adapter" }

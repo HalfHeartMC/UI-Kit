@@ -1,0 +1,11 @@
+[package]
+name = "ui-host"
+description = "The public entry point games use."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-bake = { path = "../ui-bake" }
+ui-input = { path = "../ui-input" }
+ui-render = { path = "../ui-render" }

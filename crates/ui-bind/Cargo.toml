@@ -1,0 +1,10 @@
+[package]
+name = "ui-bind"
+description = "Data binding, keyed lists and components."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-tree = { path = "../ui-tree" }
+ui-events = { path = "../ui-events" }

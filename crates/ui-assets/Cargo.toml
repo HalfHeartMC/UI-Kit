@@ -1,0 +1,9 @@
+[package]
+name = "ui-assets"
+description = "Asset sources, caches and atlases."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-asset-api = { path = "../ui-asset-api" }

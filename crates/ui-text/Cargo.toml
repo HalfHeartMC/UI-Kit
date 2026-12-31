@@ -1,0 +1,10 @@
+[package]
+name = "ui-text"
+description = "Fonts, shaping, line breaking and glyph rasterization."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-units = { path = "../ui-units" }
+ui-asset-api = { path = "../ui-asset-api" }

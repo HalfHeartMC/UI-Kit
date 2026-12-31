@@ -1,0 +1,11 @@
+[package]
+name = "ui-bake"
+description = "Build time compilation of markup and style."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-markup = { path = "../ui-markup" }
+ui-css = { path = "../ui-css" }
+ui-events = { path = "../ui-events" }

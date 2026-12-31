@@ -1,0 +1,6 @@
+/target
+tools/stylo-probe/target
+tools/stylo-probe/input.tsv
+tools/stylo-probe/coverage.tsv
+tools/firefox-probe/capture.json
+tools/firefox-probe/capture.png

@@ -1,0 +1,9 @@
+[package]
+name = "ui-testkit"
+description = "The Firefox comparison harness."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-diff = { path = "../ui-diff" }

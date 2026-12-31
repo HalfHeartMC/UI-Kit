@@ -1,0 +1,6 @@
+[package]
+name = "docs-check"
+description = "The documentation checker."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

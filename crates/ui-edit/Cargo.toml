@@ -1,0 +1,10 @@
+[package]
+name = "ui-edit"
+description = "Text editing model, caret, selection and undo."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-text = { path = "../ui-text" }
+ui-events = { path = "../ui-events" }

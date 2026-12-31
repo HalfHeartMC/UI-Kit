@@ -1,0 +1,9 @@
+[package]
+name = "ui-fuzz"
+description = "The differential fuzzer."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-testkit = { path = "../ui-testkit" }

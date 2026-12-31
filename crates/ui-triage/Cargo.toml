@@ -1,0 +1,9 @@
+[package]
+name = "ui-triage"
+description = "Viewer for expected, actual and difference."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-testkit = { path = "../ui-testkit" }

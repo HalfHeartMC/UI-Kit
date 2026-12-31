@@ -1,0 +1,13 @@
+[package]
+name = "probe"
+publish = false
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+stylo = "=0.26.0"
+stylo_config = "0.12.0"
+stylo_static_prefs = "=0.26.0"
+url = "2.5.9"
+
+[workspace]

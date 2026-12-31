@@ -1,0 +1,10 @@
+[package]
+name = "ui-markup"
+description = "HTML parsing into the tree."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-tree = { path = "../ui-tree" }
+ui-diag = { path = "../ui-diag" }

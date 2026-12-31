@@ -1,0 +1,10 @@
+[package]
+name = "ui-render"
+description = "The GPU abstraction."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-paint = { path = "../ui-paint" }
+ui-asset-api = { path = "../ui-asset-api" }

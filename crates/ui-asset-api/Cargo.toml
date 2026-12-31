@@ -1,0 +1,6 @@
+[package]
+name = "ui-asset-api"
+description = "The AssetSource trait and asset handle types."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

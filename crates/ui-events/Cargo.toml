@@ -1,0 +1,9 @@
+[package]
+name = "ui-events"
+description = "Typed events, handler grammar, registry and dispatch."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-tree = { path = "../ui-tree" }

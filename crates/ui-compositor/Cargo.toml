@@ -1,0 +1,10 @@
+[package]
+name = "ui-compositor"
+description = "Layers, scrolling, clipping and animation."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-paint = { path = "../ui-paint" }
+ui-clock = { path = "../ui-clock" }

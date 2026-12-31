@@ -1,0 +1,6 @@
+[package]
+name = "ui-diag"
+description = "One way to report errors and warnings."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

@@ -1,0 +1,9 @@
+[package]
+name = "ui-paint"
+description = "Turns laid out boxes into a display list."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-layout = { path = "../ui-layout" }

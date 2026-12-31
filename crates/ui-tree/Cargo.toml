@@ -1,0 +1,10 @@
+[package]
+name = "ui-tree"
+description = "The node tree, attributes and mutation log."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-atoms = { path = "../ui-atoms" }
+ui-arena = { path = "../ui-arena" }

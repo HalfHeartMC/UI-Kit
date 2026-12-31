@@ -1,0 +1,10 @@
+[package]
+name = "ui-layout"
+description = "Box generation and layout algorithms."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-css = { path = "../ui-css" }
+ui-text = { path = "../ui-text" }

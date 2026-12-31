@@ -1,0 +1,6 @@
+[package]
+name = "ui-clock"
+description = "The game clock trait and its implementations."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

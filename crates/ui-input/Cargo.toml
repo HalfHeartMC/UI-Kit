@@ -1,0 +1,10 @@
+[package]
+name = "ui-input"
+description = "Hit testing, focus, hover and active state."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ui-events = { path = "../ui-events" }
+ui-paint = { path = "../ui-paint" }
