@@ -1,3 +1,4 @@
 vendor/
 testdata/
 tools/stylo-probe/target
+tests/wpt/

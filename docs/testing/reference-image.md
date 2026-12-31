@@ -14,3 +14,12 @@ The probe ran both on a development machine and in the image with the same Firef
 ## Not yet pinned
 
 The Ubuntu base image has no digest and the Ubuntu packages have no versions.
+
+## Checking the saved references
+
+```
+cargo build --release -p ui-testkit
+docker run --rm -v "$PWD:/repo" -w /repo ui-reference target/release/ui-testkit verify /opt/reference/bin/firefox /opt/reference/bin/geckodriver
+```
+
+Use capture in place of verify to replace them, and review the changes before committing.

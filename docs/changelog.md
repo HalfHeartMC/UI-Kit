@@ -9,3 +9,6 @@
 - Reference image with Firefox pinned by checksum.
 - Checks for crate order, comments, non-ASCII text and documentation.
 - ui-diff compares images, boxes and computed styles.
+- ui-testkit captures and verifies Firefox references, with four local test pages.
+- Web Platform Tests importer and a first set of 73 tests.
+- Replay of recorded pointer and keyboard steps.

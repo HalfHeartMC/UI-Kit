@@ -1,0 +1,4 @@
+repository = "https://github.com/web-platform-tests/wpt"
+commit = "c2ded94c20d9e7b6fdba62966c3036960099d871"
+areas = ["css/css-flexbox", "css/css-backgrounds", "css/css-position"]
+per_area = { plain = 20, scripted = 8 }
