@@ -2,32 +2,32 @@
 
 ## Job
 
-HTML parsing into the tree.
+Parse HTML into the tree.
 
 ## Inputs and outputs
 
-Not built yet.
+Text and options go in. A tree and diagnostics come out.
 
 ## Public pieces
 
-None yet.
+`parse`, `parse_in` for a fragment, `Options`, `Limits` and `Parsed`.
 
 ## What it depends on
 
-ui-tree, ui-diag
+ui-tree, ui-diag and html5ever.
 
 ## Who uses it
 
-Nobody yet.
+No crate calls it yet.
 
 ## Rules it must keep
 
-Not decided yet.
+Bad input never panics. Script text is dropped. Handler attributes stay as raw text. Limits produce a diagnostic. Scripting is treated as off.
 
 ## How to test it
 
-No tests yet.
+Run `cargo test -p ui-markup`. It compares the tree with saved Firefox results in tests/markup.
 
 ## Ideas not yet done
 
-The whole module.
+Coverage guided fuzzing. Loading stylesheets found in the document. An upstream report for the html5ever differences.

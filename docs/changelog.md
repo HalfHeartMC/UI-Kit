@@ -12,3 +12,4 @@
 - ui-testkit captures and verifies Firefox references, with four local test pages.
 - Web Platform Tests importer and a first set of 73 tests.
 - Replay of recorded pointer and keyboard steps.
+- Node tree with a mutation log, and HTML parsing checked against Firefox.

@@ -2,32 +2,32 @@
 
 ## Job
 
-The node tree, attributes and mutation log.
+Hold the document as nodes and record every change.
 
 ## Inputs and outputs
 
-Not built yet.
+Calls that create and edit nodes go in. Nodes, walkers, a mutation log and HTML text come out.
 
 ## Public pieces
 
-None yet.
+`Tree`, `Kind`, `Namespace`, `Mode`, `Attribute`, `Change`, `Reader`, the walkers `children`, `ancestors` and `descendants`, and `inner_html`, `outer_html` and `serialize_document`.
 
 ## What it depends on
 
-ui-atoms, ui-arena
+ui-atoms and ui-arena.
 
 ## Who uses it
 
-Nobody yet.
+ui-markup.
 
 ## Rules it must keep
 
-Not decided yet.
+Each change writes exactly one record. A change to the class attribute writes a class record. Readers drain on their own. Creating a node that is not yet attached writes nothing. An ID of a removed node never works again.
 
 ## How to test it
 
-No tests yet.
+Run `cargo test -p ui-tree`.
 
 ## Ideas not yet done
 
-The whole module.
+Slots for computed style, layout and listeners live in later crates. Finding a node by id walks the tree for now.

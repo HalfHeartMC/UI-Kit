@@ -8,3 +8,7 @@ license.workspace = true
 [dependencies]
 ui-tree = { path = "../ui-tree" }
 ui-diag = { path = "../ui-diag" }
+html5ever = "0.40.1"
+
+[dev-dependencies]
+serde_json = "1.0.158"

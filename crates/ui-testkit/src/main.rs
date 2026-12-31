@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use ui_testkit::capture::{Capture, Session};
 use ui_testkit::import::Import;
 use ui_testkit::webdriver::Driver;
-use ui_testkit::{Result, case, golden, server};
+use ui_testkit::{Result, case, golden, markup, server};
 
 const WEB_TESTS: &str = "tests/wpt";
 
@@ -110,6 +110,9 @@ fn run(mode: &str, firefox: &str, geckodriver: &str) -> Result<bool> {
         }
     }
     println!("{mode}: {} snapshots, {} failed", run.total, run.failed);
+    drop(shared);
+    let session = Session::new(&driver, firefox, 1.0)?;
+    run.clean &= markup::run(&session, Path::new("tests/markup"), mode == "capture")?;
     Ok(run.clean)
 }
 

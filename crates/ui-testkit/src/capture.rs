@@ -113,6 +113,10 @@ impl<'a> Session<'a> {
         Ok(())
     }
 
+    pub fn call(&self, script: &str, args: Value) -> Result<Value> {
+        self.post("/execute/sync", &json!({ "script": script, "args": args }))
+    }
+
     pub fn frozen_markup(&self) -> Result<String> {
         let markup = self.run("sync", FREEZE)?;
         Ok(markup.as_str().ok_or("no markup")?.to_owned())
