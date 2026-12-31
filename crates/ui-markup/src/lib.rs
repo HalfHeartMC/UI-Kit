@@ -1,6 +1,7 @@
 mod sink;
 
 use html5ever::interface::QualName;
+use html5ever::interface::TreeSink;
 use html5ever::tendril::TendrilSink;
 use html5ever::tree_builder::TreeBuilderOpts;
 use html5ever::{LocalName, ParseOpts, ns, parse_document, parse_fragment};
@@ -78,8 +79,33 @@ pub fn parse_in(text: &str, context: (Namespace, &str), options: &Options) -> Pa
     let name = QualName::new(None, namespace, LocalName::from(context.1));
     let sink = Sink::new(options);
     let text = clip(text, options, &sink);
+    if context.0 == Namespace::Html && matches!(context.1, "style" | "script") {
+        return raw_fragment(sink, text);
+    }
+    let without_nulls;
+    let text = if context.0 == Namespace::Html && matches!(context.1, "textarea" | "title" | "xmp")
+    {
+        without_nulls = text.replace('\0', "");
+        &without_nulls
+    } else {
+        text
+    };
     let mut parsed = parse_fragment(sink, parse_options(), name, Vec::new(), false).one(text);
     let document = parsed.tree.document();
     parsed.root = parsed.tree.first_child(document).unwrap_or(document);
+    parsed
+}
+
+fn raw_fragment(sink: Sink, text: &str) -> Parsed {
+    let mut parsed = sink.finish();
+    let tree = &mut parsed.tree;
+    let root = tree.create_element(Namespace::Html, "html");
+    let document = tree.document();
+    tree.append(document, root);
+    if !text.is_empty() {
+        let node = tree.create_text(&text.replace("\r\n", "\n").replace('\r', "\n"));
+        tree.append(root, node);
+    }
+    parsed.root = root;
     parsed
 }

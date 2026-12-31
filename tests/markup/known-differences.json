@@ -1,17 +1,1 @@
-{
- "wpt/plain-text-unsafe/46": "Firefox innerHTML drops U+0000 here. html5ever writes U+FFFD.",
- "wpt/plain-text-unsafe/47": "Firefox innerHTML drops U+0000 here. html5ever writes U+FFFD.",
- "wpt/plain-text-unsafe/49": "Firefox innerHTML drops U+0000 here. html5ever writes U+FFFD.",
- "wpt/plain-text-unsafe/48": "Firefox innerHTML keeps U+0000 on style and script. html5ever writes U+FFFD.",
- "wpt/plain-text-unsafe/50": "Firefox innerHTML keeps U+0000 on style and script. html5ever writes U+FFFD.",
- "wpt/search-element/3": "html5ever does not treat search as a block element.",
- "wpt/search-element/4": "html5ever does not treat search as a block element.",
- "wpt/search-element/5": "html5ever does not treat search as a block element.",
- "wpt/search-element/6": "html5ever does not treat search as a block element.",
- "wpt/search-element/7": "html5ever does not treat search as a block element.",
- "wpt/template/43": "Firefox lets a later frameset replace the body after a template. html5ever does not.",
- "wpt/template/44": "Firefox lets a later frameset replace the body after a template. html5ever does not.",
- "wpt/template/45": "Firefox lets a later frameset replace the body after a template. html5ever does not.",
- "wpt/adoption02/2": "Different placement of nobr after a table and marquee.",
- "wpt/tests_innerHTML_1/75": "Firefox drops an input when parsing inside select. html5ever keeps it."
-}
+{}

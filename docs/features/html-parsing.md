@@ -29,7 +29,7 @@ Documents, fragments, templates and inline SVG and MathML are supported. Scripts
 
 ## How it differs from Firefox
 
-The known cases are listed with reasons in tests/markup/known-differences.json. Exceeding a limit also gives a different tree from Firefox.
+No difference is known in the saved cases. The html5ever changes that make this so are listed in vendor/PATCHES.md. Exceeding a limit gives a different tree from Firefox.
 
 ## Common mistakes
 

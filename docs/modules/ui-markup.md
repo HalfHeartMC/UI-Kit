@@ -14,7 +14,7 @@ Text and options go in. A tree and diagnostics come out.
 
 ## What it depends on
 
-ui-tree, ui-diag and html5ever.
+ui-tree, ui-diag and a patched html5ever.
 
 ## Who uses it
 
@@ -30,4 +30,4 @@ Run `cargo test -p ui-markup`. It compares the tree with saved Firefox results i
 
 ## Ideas not yet done
 
-Coverage guided fuzzing. Loading stylesheets found in the document. An upstream report for the html5ever differences.
+Coverage guided fuzzing. Loading stylesheets found in the document. Publishing the patched html5ever under its own name before release.
