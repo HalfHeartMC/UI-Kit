@@ -98,6 +98,9 @@ version = "0.1.0"
 [[package]]
 name = "ui-diff"
 version = "0.1.0"
+dependencies = [
+ "ui-units",
+]
 
 [[package]]
 name = "ui-edit"

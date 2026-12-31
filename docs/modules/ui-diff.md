@@ -2,32 +2,32 @@
 
 ## Job
 
-Pixel, box and style comparison.
+Compare two results and say what differs.
 
 ## Inputs and outputs
 
-Not built yet.
+Two RGBA buffers, two sets of boxes or two sets of computed styles go in. A structured report comes out.
 
 ## Public pieces
 
-None yet.
+`image::compare` with `Tolerance` and `Report`. `boxes::compare`. `style::compare`.
 
 ## What it depends on
 
-Nothing in this project.
+ui-units.
 
 ## Who uses it
 
-Nobody yet.
+ui-testkit is the planned user.
 
 ## Rules it must keep
 
-Not decided yet.
+It never knows where data came from and never reads files. Boxes and styles must match exactly. Image tolerance is a largest channel difference and a number of differing pixels.
 
 ## How to test it
 
-No tests yet.
+Run `cargo test -p ui-diff`.
 
 ## Ideas not yet done
 
-The whole module.
+PNG reading belongs to the caller. Display list comparison waits for paint.
