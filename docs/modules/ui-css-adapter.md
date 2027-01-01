@@ -2,32 +2,32 @@
 
 ## Job
 
-The bridge between stylo and the node tree.
+Answer the questions stylo asks about a document.
 
 ## Inputs and outputs
 
-Not built yet.
+A tree and host data go in. Nodes that stylo can style come out.
 
 ## Public pieces
 
-None yet.
+`StyleDocument`, `Node` and `HostData`.
 
 ## What it depends on
 
-ui-tree
+ui-tree and stylo.
 
 ## Who uses it
 
-Nobody yet.
+ui-css.
 
 ## Rules it must keep
 
-Not decided yet.
+It only translates. stylo types do not leak past ui-css. The document is a snapshot, so a tree change needs a new one.
 
 ## How to test it
 
-No tests yet.
+It is tested through `cargo test -p ui-css`.
 
 ## Ideas not yet done
 
-The whole module.
+Keeping nodes between frames. Presentational hints from attributes such as width and height. The language attribute.

@@ -1,0 +1,66 @@
+use style::context::QuirksMode;
+use style::media_queries::MediaList;
+use style::servo_arc::Arc;
+use style::shared_lock::SharedRwLock;
+use style::stylesheets::{AllowImportRules, DocumentStyleSheet, Origin, Stylesheet};
+use ui_tree::{Mode, Tree};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SheetRequest {
+    Inline(String),
+    Linked(String),
+}
+
+pub fn sheet_requests(tree: &Tree) -> Vec<SheetRequest> {
+    tree.descendants(tree.document())
+        .filter_map(|id| match tree.name(id)? {
+            "style" => {
+                let text = tree.children(id).filter_map(|c| tree.text(c)).collect();
+                Some(SheetRequest::Inline(text))
+            }
+            "link" => {
+                let stylesheet = tree
+                    .attribute(id, "rel")?
+                    .split_ascii_whitespace()
+                    .any(|word| word.eq_ignore_ascii_case("stylesheet"));
+                let href = tree.attribute(id, "href")?;
+                stylesheet.then(|| SheetRequest::Linked(href.to_owned()))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+pub(crate) fn user_agent(mode: Mode) -> Vec<&'static str> {
+    let mut sheets = vec![
+        include_str!("../ua/ua.css"),
+        include_str!("../ua/html.css"),
+        include_str!("../ua/forms.css"),
+        include_str!("../ua/svg.css"),
+        include_str!("../ua/mathml.css"),
+    ];
+    if mode == Mode::Quirks {
+        sheets.push(include_str!("../ua/quirk.css"));
+    }
+    sheets
+}
+
+pub(crate) fn parse(
+    text: &str,
+    origin: Origin,
+    lock: &SharedRwLock,
+    quirks: QuirksMode,
+) -> DocumentStyleSheet {
+    let media = Arc::new(lock.wrap(MediaList::empty()));
+    DocumentStyleSheet(Arc::new(Stylesheet::from_str(
+        text,
+        crate::url(),
+        origin,
+        media,
+        lock.clone(),
+        None,
+        None,
+        quirks,
+        AllowImportRules::No,
+    )))
+}
