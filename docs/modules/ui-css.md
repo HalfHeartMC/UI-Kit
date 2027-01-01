@@ -30,4 +30,4 @@ Run `cargo test -p ui-css`. It compares with the saved Firefox styles and fails 
 
 ## Ideas not yet done
 
-Restyling only what changed. Loading @import. Host control of hover and focus. Container queries. Replacing the default stylesheet. Font metrics for ex and ch.
+Restyling only the changed part after nodes are added or removed. Replacing the default stylesheet. Font metrics for ex and ch.

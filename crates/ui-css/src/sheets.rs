@@ -2,7 +2,9 @@ use style::context::QuirksMode;
 use style::media_queries::MediaList;
 use style::servo_arc::Arc;
 use style::shared_lock::SharedRwLock;
-use style::stylesheets::{AllowImportRules, DocumentStyleSheet, Origin, Stylesheet};
+use style::stylesheets::{
+    AllowImportRules, DocumentStyleSheet, Origin, Stylesheet, StylesheetLoader, UrlExtraData,
+};
 use ui_tree::{Mode, Tree};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -47,20 +49,22 @@ pub(crate) fn user_agent(mode: Mode) -> Vec<&'static str> {
 
 pub(crate) fn parse(
     text: &str,
+    url: UrlExtraData,
     origin: Origin,
     lock: &SharedRwLock,
     quirks: QuirksMode,
+    loader: Option<&crate::import::Loader>,
 ) -> DocumentStyleSheet {
     let media = Arc::new(lock.wrap(MediaList::empty()));
     DocumentStyleSheet(Arc::new(Stylesheet::from_str(
         text,
-        crate::url(),
+        url,
         origin,
         media,
         lock.clone(),
-        None,
+        loader.map(|l| l as &dyn StylesheetLoader),
         None,
         quirks,
-        AllowImportRules::No,
+        AllowImportRules::Yes,
     )))
 }

@@ -447,14 +447,16 @@ impl<'a> TElement for &'a Node {
     }
 
     fn has_snapshot(&self) -> bool {
-        false
+        self.has_snapshot.get()
     }
 
     fn handled_snapshot(&self) -> bool {
-        true
+        self.snapshot_handled.get()
     }
 
-    unsafe fn set_handled_snapshot(&self) {}
+    unsafe fn set_handled_snapshot(&self) {
+        self.snapshot_handled.set(true);
+    }
 
     unsafe fn set_dirty_descendants(&self) {
         self.dirty.set(true);
@@ -577,7 +579,11 @@ impl<'a> TElement for &'a Node {
         &self,
         _display: &style::values::specified::Display,
     ) -> euclid::default::Size2D<Option<app_units::Au>> {
-        Default::default()
+        let au = |v: f32| app_units::Au::from_f32_px(v);
+        match self.info().container {
+            Some((width, height)) => euclid::Size2D::new(Some(au(width)), Some(au(height))),
+            None => Default::default(),
+        }
     }
 
     fn has_selector_flags(&self, flags: ElementSelectorFlags) -> bool {

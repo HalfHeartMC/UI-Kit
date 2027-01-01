@@ -18,3 +18,4 @@
 - The patched parser is now the fork html5gobrrrrr.
 - Styles computed with stylo and compared with Firefox.
 - stylo forked as stylogobrrrrr with the missing properties enabled.
+- Restyle of only affected elements, @import, container queries and input states.

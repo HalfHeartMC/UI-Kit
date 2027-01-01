@@ -1,7 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use ui_css::{Computed, Engine, HostData, SheetRequest, Viewport, sheet_requests};
+use ui_asset_api::{AssetError, AssetSource};
+use ui_css::{Computed, Engine, HostData, Viewport};
 use ui_markup::{Options, parse};
 use ui_tree::{Kind, NodeId, Tree};
 
@@ -42,7 +43,22 @@ fn paths(tree: &Tree, node: NodeId, path: String, found: &mut Vec<(String, NodeI
     }
 }
 
-fn computed_styles(page: &Path, web_root: &Path) -> Vec<(String, Computed)> {
+struct Files<'a> {
+    folder: &'a Path,
+    web_root: &'a Path,
+}
+
+impl AssetSource for Files<'_> {
+    fn load(&self, name: &str) -> Result<Vec<u8>, AssetError> {
+        let file = match name.strip_prefix('/') {
+            Some(path) => self.web_root.join(path),
+            None => self.folder.join(name),
+        };
+        std::fs::read(file).map_err(|_| AssetError::NotFound(name.to_owned()))
+    }
+}
+
+fn computed_styles(page: &Path, web_root: &Path, share: bool) -> Vec<(String, Computed)> {
     let text = std::fs::read_to_string(page).unwrap_or_default();
     let parsed = parse(&text, &Options::default());
     let viewport = Viewport {
@@ -51,19 +67,12 @@ fn computed_styles(page: &Path, web_root: &Path) -> Vec<(String, Computed)> {
         ratio: 1.0,
     };
     let mut engine = Engine::new(viewport, parsed.tree.mode);
-    for request in sheet_requests(&parsed.tree) {
-        match request {
-            SheetRequest::Inline(css) => engine.add_sheet("style", &css),
-            SheetRequest::Linked(href) => {
-                let file = match href.strip_prefix('/') {
-                    Some(path) => web_root.join(path),
-                    None => page.parent().unwrap().join(&href),
-                };
-                let css = std::fs::read_to_string(&file).unwrap_or_default();
-                engine.add_sheet(&href, &css);
-            }
-        }
-    }
+    engine.share_styles = share;
+    let source = Files {
+        folder: page.parent().unwrap(),
+        web_root,
+    };
+    engine.add_document_sheets(&parsed.tree, &source);
     let styled = engine.style(&parsed.tree, &HostData::default());
     let tree = &parsed.tree;
     let body = tree
@@ -111,7 +120,11 @@ fn computed_styles_match_firefox_except_the_listed_properties() {
     for (name, page) in pages() {
         let text = std::fs::read_to_string(version.join(&name).join("styles.json")).unwrap();
         let expected: Styles = serde_json::from_str(&text).unwrap();
-        let ours: BTreeMap<_, _> = computed_styles(&page, &web_root).into_iter().collect();
+        let ours: BTreeMap<_, _> = computed_styles(&page, &web_root, true)
+            .into_iter()
+            .collect();
+        let unshared = computed_styles(&page, &web_root, false);
+        let unshared: BTreeMap<_, _> = unshared.into_iter().collect();
         for (path, properties) in expected.iter().filter(|(path, _)| *path != "#state") {
             let Some(computed) = ours.get(path) else {
                 missing.insert(format!("{name} {path}"));
@@ -122,6 +135,12 @@ fn computed_styles_match_firefox_except_the_listed_properties() {
                     continue;
                 }
                 let actual = computed.value(property);
+                let alone = unshared.get(path);
+                assert_eq!(
+                    actual,
+                    alone.and_then(|c| c.value(property)),
+                    "{name} {path} {property} differs without style sharing"
+                );
                 compared += 1;
                 if actual.as_ref() == Some(value) {
                     matched += 1;

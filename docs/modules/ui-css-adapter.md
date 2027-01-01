@@ -22,7 +22,7 @@ ui-css.
 
 ## Rules it must keep
 
-It only translates. stylo types do not leak past ui-css. The document is a snapshot, so a tree change needs a new one.
+It only translates. stylo types do not leak past ui-css. Attribute and state changes are applied in place. A change of shape needs a new document.
 
 ## How to test it
 
@@ -30,4 +30,4 @@ It is tested through `cargo test -p ui-css`.
 
 ## Ideas not yet done
 
-Keeping nodes between frames. Presentational hints from attributes such as width and height. The language attribute.
+Updating the snapshot in place when nodes are added or removed. Presentational hints from attributes such as width and height. The language attribute.

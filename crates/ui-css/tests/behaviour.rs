@@ -1,6 +1,35 @@
+use ui_asset_api::{AssetError, AssetSource};
 use ui_css::{Computed, Engine, HostData, Styled, Viewport};
 use ui_markup::{Options, parse};
 use ui_tree::{Mode, NodeId, Tree};
+
+struct NoFiles;
+
+impl AssetSource for NoFiles {
+    fn load(&self, name: &str) -> Result<Vec<u8>, AssetError> {
+        match name {
+            "a.css" => Ok(b"@import 'b.css'; #t { text-indent: 1px }".to_vec()),
+            "b.css" => Ok(b"#t { color: red }".to_vec()),
+            "loop.css" => Ok(b"@import 'loop.css';".to_vec()),
+            other => Err(AssetError::NotFound(other.to_owned())),
+        }
+    }
+}
+
+fn engine() -> Engine {
+    let viewport = Viewport {
+        width: 800.0,
+        height: 600.0,
+        ratio: 1.0,
+    };
+    Engine::new(viewport, Mode::Standards)
+}
+
+fn find(tree: &Tree, id: &str) -> NodeId {
+    tree.descendants(tree.document())
+        .find(|&node| tree.element_id(node) == Some(id))
+        .unwrap()
+}
 
 fn style(html: &str, css: &str, width: f32, host: impl FnOnce(NodeId) -> HostData) -> Computed {
     let tree: Tree = parse(html, &Options::default()).tree;
@@ -14,7 +43,7 @@ fn style(html: &str, css: &str, width: f32, host: impl FnOnce(NodeId) -> HostDat
         ratio: 1.0,
     };
     let mut engine = Engine::new(viewport, Mode::Standards);
-    engine.add_sheet("test", css);
+    engine.add_sheet("test", css, &NoFiles);
     let styled: Styled = engine.style(&tree, &host(target));
     styled.computed(target).unwrap()
 }
@@ -77,4 +106,81 @@ fn has_and_structural_selectors() {
     let plain = |_| HostData::default();
     assert_eq!(color("<div id=t><b></b></div>", css, 800.0, plain), RED);
     assert_ne!(color("<div id=t><i></i></div>", css, 800.0, plain), RED);
+}
+
+#[test]
+fn imports_load_and_loops_stop() {
+    let tree = parse(
+        "<link rel=stylesheet href=a.css><div id=t>",
+        &Options::default(),
+    )
+    .tree;
+    let mut engine = engine();
+    engine.add_document_sheets(&tree, &NoFiles);
+    let styled = engine.style(&tree, &HostData::default());
+    let computed = styled.computed(find(&tree, "t")).unwrap();
+    assert_eq!(computed.value("color").unwrap(), RED);
+    assert_eq!(computed.value("text-indent").unwrap(), "1px");
+    assert!(engine.diagnostics.is_empty());
+    engine.add_sheet("x", "@import 'loop.css'; @import 'none.css';", &NoFiles);
+    assert_eq!(engine.diagnostics.len(), 2);
+}
+
+#[test]
+fn only_affected_elements_are_restyled() {
+    let html = "<div id=a></div><div id=b></div><div id=c></div>";
+    let mut tree = parse(html, &Options::default()).tree;
+    let mut engine = engine();
+    let css = ".on { color: red } .on + div { color: red } #c:hover { color: red } \
+               [data-v] { color: red }";
+    engine.add_sheet("t", css, &NoFiles);
+    let (a, b, c) = (find(&tree, "a"), find(&tree, "b"), find(&tree, "c"));
+    let mut host = HostData::default();
+    let mut styled = engine.style(&tree, &host);
+    let red = |styled: &Styled, id| styled.computed(id).unwrap().value("color").unwrap() == RED;
+    assert_eq!(engine.update(&mut styled, &tree, &host), 0);
+
+    tree.set_attribute(a, "class", "on");
+    assert_eq!(engine.update(&mut styled, &tree, &host), 2);
+    assert!(red(&styled, a) && red(&styled, b) && !red(&styled, c));
+
+    tree.remove_attribute(a, "class");
+    assert_eq!(engine.update(&mut styled, &tree, &host), 2);
+    assert!(!red(&styled, a) && !red(&styled, b));
+
+    host.hover = Some(c);
+    engine.update(&mut styled, &tree, &host);
+    assert!(red(&styled, c));
+
+    tree.set_attribute(b, "data-v", "1");
+    engine.update(&mut styled, &tree, &host);
+    assert!(red(&styled, b));
+
+    tree.set_attribute(a, "style", "color: red");
+    engine.update(&mut styled, &tree, &host);
+    assert!(red(&styled, a));
+
+    host.states.insert(a, vec!["x".to_owned()]);
+    engine.add_sheet("s", "#a:state(x) + div { text-indent: 3px }", &NoFiles);
+    engine.update(&mut styled, &tree, &host);
+    let indent = styled.computed(b).unwrap().value("text-indent").unwrap();
+    assert_eq!(indent, "3px");
+}
+
+#[test]
+fn container_queries_use_the_size_from_the_host() {
+    let tree = parse("<div id=box><p id=t></p></div>", &Options::default()).tree;
+    let mut engine = engine();
+    let css = "#box { container-type: inline-size } \
+               @container (min-width: 200px) { #t { color: red } }";
+    engine.add_sheet("t", css, &NoFiles);
+    let mut host = HostData::default();
+    let (boxed, target) = (find(&tree, "box"), find(&tree, "t"));
+    host.containers.insert(boxed, (100.0, 100.0));
+    let mut styled = engine.style(&tree, &host);
+    let color = |styled: &Styled| styled.computed(target).unwrap().value("color").unwrap();
+    assert_ne!(color(&styled), RED);
+    host.containers.insert(boxed, (300.0, 100.0));
+    engine.update(&mut styled, &tree, &host);
+    assert_eq!(color(&styled), RED);
 }

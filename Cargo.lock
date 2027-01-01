@@ -1409,6 +1409,7 @@ dependencies = [
 name = "ui-css"
 version = "0.1.0"
 dependencies = [
+ "cssparser",
  "euclid",
  "serde_json",
  "stylo_static_prefs",

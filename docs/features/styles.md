@@ -12,8 +12,11 @@ Layout and paint read these values.
 
 ```
 let mut engine = ui_css::Engine::new(viewport, tree.mode);
-engine.add_sheet("menu", "p { color: red }");
-let styled = engine.style(&tree, &ui_css::HostData::default());
+engine.add_document_sheets(&tree, &assets);
+let mut host = ui_css::HostData::default();
+let mut styled = engine.style(&tree, &host);
+host.hover = Some(button);
+engine.update(&mut styled, &tree, &host);
 ```
 
 ## What you will see
@@ -26,7 +29,7 @@ stylo runs the cascade over the node tree through ui-css-adapter.
 
 ## What is supported and what is not
 
-The cascade, custom properties, calc(), media queries, inline styles and host states written as `:state(name)` are supported. The library uses stylogobrrrrr, a fork of stylo that enables properties the published crate leaves out. Its changes are in vendor/stylogobrrrrr/PATCHES.md.
+The cascade, custom properties, calc(), media queries, inline styles @import, container queries, hover, press and focus set by the host, and host states written as `:state(name)` are supported. The host gives container sizes. After a change to attributes or states only the affected elements are restyled. Adding, removing or moving a node restyles the whole document. The library uses stylogobrrrrr, a fork of stylo that enables properties the published crate leaves out. Its changes are in vendor/stylogobrrrrr/PATCHES.md.
 
 ## How it differs from Firefox
 

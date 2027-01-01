@@ -13,6 +13,7 @@ ui-tree = { path = "../ui-tree" }
 style = { package = "stylogobrrrrr", path = "../../vendor/stylogobrrrrr", version = "=0.26.0" }
 stylo_static_prefs = "=0.26.0"
 stylo_traits = "=0.26.0"
+cssparser = "0.38"
 euclid = "0.22"
 url = "2"
 

@@ -51,7 +51,12 @@ impl<'a, 'dom> DomTraversal<&'dom Node> for Recalc<'a> {
     }
 }
 
-pub(crate) fn run(stylist: &mut Stylist, document: &StyleDocument) {
+pub(crate) fn run(
+    stylist: &mut Stylist,
+    document: &StyleDocument,
+    snapshots: &SnapshotMap,
+    share: bool,
+) {
     let Some(root) = document.root_element() else {
         return;
     };
@@ -62,17 +67,18 @@ pub(crate) fn run(stylist: &mut Stylist, document: &StyleDocument) {
         author: &author,
         ua_or_user: &user_agent,
     };
-    let snapshots = SnapshotMap::new();
-    stylist.flush(&guards).process_style(root, Some(&snapshots));
+    stylist.flush(&guards).process_style(root, Some(snapshots));
+    let mut options = GLOBAL_STYLE_DATA.options.clone();
+    options.disable_style_sharing_cache |= !share;
     let context = SharedStyleContext {
         traversal_flags: TraversalFlags::empty(),
         stylist,
-        options: GLOBAL_STYLE_DATA.options.clone(),
+        options,
         guards,
         visited_styles_enabled: false,
         animations: DocumentAnimationSet::default(),
         current_time_for_animations: 0.0,
-        snapshot_map: &snapshots,
+        snapshot_map: snapshots,
         registered_speculative_painters: &NoPainters,
     };
     let token = Recalc::pre_traverse(root, &context);
