@@ -30,6 +30,7 @@ pub struct Computed {
 
 impl Computed {
     pub fn value(&self, property: &str) -> Option<String> {
+        let property = resolved::longhand_for(property);
         let id = PropertyId::parse_enabled_for_all_content(property).ok()?;
         let longhand = id.as_shorthand().err()?;
         let value = self.style.computed_value_to_string(longhand);

@@ -2,6 +2,8 @@
 
 ## Decision
 
+Replaced later: the library now uses the fork stylogobrrrrr, listed in vendor/stylogobrrrrr/PATCHES.md. The text below records the experiment with the published crate.
+
 Use the published stylo crate with no fork for now. Turn on the needed preferences at startup. Express host states as `:state(name)`, such as `:state(low-health)`, and not as new pseudo-class names.
 
 ## Reasons

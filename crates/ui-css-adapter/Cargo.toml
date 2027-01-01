@@ -7,7 +7,7 @@ license.workspace = true
 
 [dependencies]
 ui-tree = { path = "../ui-tree" }
-stylo = "=0.26.0"
+style = { package = "stylogobrrrrr", path = "../../vendor/stylogobrrrrr", version = "=0.26.0" }
 stylo_dom = "=0.26.0"
 selectors = "0.44"
 euclid = "0.22"

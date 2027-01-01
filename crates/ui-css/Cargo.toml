@@ -10,7 +10,7 @@ ui-asset-api = { path = "../ui-asset-api" }
 ui-css-adapter = { path = "../ui-css-adapter" }
 ui-diag = { path = "../ui-diag" }
 ui-tree = { path = "../ui-tree" }
-stylo = "=0.26.0"
+style = { package = "stylogobrrrrr", path = "../../vendor/stylogobrrrrr", version = "=0.26.0" }
 stylo_static_prefs = "=0.26.0"
 stylo_traits = "=0.26.0"
 euclid = "0.22"

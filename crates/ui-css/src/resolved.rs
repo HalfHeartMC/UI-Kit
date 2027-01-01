@@ -14,3 +14,10 @@ pub(crate) fn value(property: &str, computed: String, flex_or_grid_item: bool) -
     }
     computed
 }
+
+pub(crate) fn longhand_for(property: &str) -> &str {
+    match property {
+        "-webkit-line-clamp" => "line-clamp",
+        other => other,
+    }
+}

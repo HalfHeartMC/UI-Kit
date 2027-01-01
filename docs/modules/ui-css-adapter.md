@@ -14,7 +14,7 @@ A tree and host data go in. Nodes that stylo can style come out.
 
 ## What it depends on
 
-ui-tree and stylo.
+ui-tree and stylogobrrrrr, our fork of stylo.
 
 ## Who uses it
 

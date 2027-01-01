@@ -14,7 +14,7 @@ Stylesheets, a viewport, a tree and host data go in. Computed values come out, p
 
 ## What it depends on
 
-ui-css-adapter, ui-tree, ui-diag and stylo.
+ui-css-adapter, ui-tree, ui-diag and stylogobrrrrr, our fork of stylo.
 
 ## Who uses it
 
