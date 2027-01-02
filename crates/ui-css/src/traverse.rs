@@ -12,6 +12,21 @@ use style::traversal::{DomTraversal, recalc_style_at};
 use style::traversal_flags::TraversalFlags;
 use ui_css_adapter::{Node, StyleDocument};
 
+#[derive(Clone, Copy, Debug)]
+pub struct Shortcuts {
+    pub style_sharing: bool,
+    pub bloom_filter: bool,
+}
+
+impl Default for Shortcuts {
+    fn default() -> Self {
+        Shortcuts {
+            style_sharing: true,
+            bloom_filter: true,
+        }
+    }
+}
+
 struct NoPainters;
 
 impl RegisteredSpeculativePainters for NoPainters {
@@ -55,7 +70,7 @@ pub(crate) fn run(
     stylist: &mut Stylist,
     document: &StyleDocument,
     snapshots: &SnapshotMap,
-    share: bool,
+    shortcuts: Shortcuts,
 ) {
     let Some(root) = document.root_element() else {
         return;
@@ -69,7 +84,8 @@ pub(crate) fn run(
     };
     stylist.flush(&guards).process_style(root, Some(snapshots));
     let mut options = GLOBAL_STYLE_DATA.options.clone();
-    options.disable_style_sharing_cache |= !share;
+    options.disable_style_sharing_cache |= !shortcuts.style_sharing;
+    options.disable_bloom_filter |= !shortcuts.bloom_filter;
     let context = SharedStyleContext {
         traversal_flags: TraversalFlags::empty(),
         stylist,

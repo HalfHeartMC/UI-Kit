@@ -30,4 +30,4 @@ Run `cargo test -p ui-css`. It compares with the saved Firefox styles and fails 
 
 ## Ideas not yet done
 
-Narrower restyling for :has(). Replacing the default stylesheet. Font metrics for ex and ch.
+Replacing the default stylesheet. Font metrics for ex and ch.

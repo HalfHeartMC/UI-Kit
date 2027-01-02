@@ -54,6 +54,8 @@ pub use selectors::matching::QuirksMode;
 pub struct StyleSystemOptions {
     /// Whether the style sharing cache is disabled.
     pub disable_style_sharing_cache: bool,
+    /// Whether selector matching ignores the ancestor bloom filter.
+    pub disable_bloom_filter: bool,
     /// Whether we should dump statistics about the style system.
     pub dump_style_statistics: bool,
     /// The minimum number of elements that must be traversed to trigger a dump
@@ -101,6 +103,7 @@ impl Default for StyleSystemOptions {
         use std::sync::atomic::Ordering;
 
         StyleSystemOptions {
+            disable_bloom_filter: false,
             disable_style_sharing_cache: DEFAULT_DISABLE_STYLE_SHARING_CACHE
                 .load(Ordering::Relaxed),
             dump_style_statistics: DEFAULT_DUMP_STYLE_STATISTICS.load(Ordering::Relaxed),
@@ -112,6 +115,7 @@ impl Default for StyleSystemOptions {
     fn default() -> Self {
         StyleSystemOptions {
             disable_style_sharing_cache: get_env_bool("DISABLE_STYLE_SHARING_CACHE"),
+            disable_bloom_filter: false,
             dump_style_statistics: get_env_bool("DUMP_STYLE_STATISTICS"),
             style_statistics_threshold: get_env_usize("STYLE_STATISTICS_THRESHOLD")
                 .unwrap_or(DEFAULT_STATISTICS_THRESHOLD),

@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use ui_asset_api::{AssetError, AssetSource};
-use ui_css::{Computed, Engine, HostData, Viewport};
+use ui_css::{Computed, Engine, HostData, Shortcuts, Viewport};
 use ui_markup::{Options, parse};
 use ui_tree::{Kind, NodeId, Tree};
 
@@ -67,7 +67,10 @@ fn computed_styles(page: &Path, web_root: &Path, share: bool) -> Vec<(String, Co
         ratio: 1.0,
     };
     let mut engine = Engine::new(viewport, parsed.tree.mode);
-    engine.share_styles = share;
+    engine.shortcuts = Shortcuts {
+        style_sharing: share,
+        bloom_filter: share,
+    };
     if let Ok(path) = page.strip_prefix(web_root) {
         engine.set_base(&format!("http://127.0.0.1:8765/{}", path.display()));
     }
@@ -142,7 +145,7 @@ fn computed_styles_match_firefox_except_the_listed_properties() {
                 assert_eq!(
                     actual,
                     alone.and_then(|c| c.value(property)),
-                    "{name} {path} {property} differs without style sharing"
+                    "{name} {path} {property} differs without the speed shortcuts"
                 );
                 compared += 1;
                 if actual.as_ref() == Some(value) {

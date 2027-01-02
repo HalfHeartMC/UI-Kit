@@ -9,6 +9,7 @@ These are kept here only and are not sent upstream.
 - stylesheets/rule_parser.rs: @container rules are parsed.
 - values/specified/background.rs: background-attachment accepts local.
 - device/servo.rs: the light theme button face and button border colors are the Firefox ones.
+- context.rs and style_resolver.rs: an option turns the bloom filter off, used by tests.
 - values/specified/font.rs: FontPalette can be serialized.
 - values/computed/font.rs: a quoted font family name stays quoted, as in Firefox.
 - values/specified/position.rs: anchors-visible is the spelling that is written out.

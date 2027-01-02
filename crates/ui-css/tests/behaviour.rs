@@ -218,3 +218,51 @@ fn changing_the_tree_keeps_unrelated_styles() {
     engine.update(&mut styled, &tree, &host);
     assert!(styled.computed(added).is_none());
 }
+
+#[test]
+fn has_selectors_follow_changes_without_restyling_everything() {
+    let html = "<section><div id=a><i id=i></i></div></section><section><p></p><p></p></section>\
+                <section><b id=s></b><u id=u></u></section>";
+    let mut tree = parse(html, &Options::default()).tree;
+    let mut engine = engine();
+    let css = "#a:has(.on) { color: red } #a:has(b) { text-indent: 2px } \
+               #s:has(+ .on) { color: red } section:has(> #a em) p { color: red }";
+    engine.add_sheet("t", css, &NoFiles);
+    let host = HostData::default();
+    let mut styled = engine.style(&tree, &host);
+    let total = styled.elements().count();
+    let (a, i, s, u) = (
+        find(&tree, "a"),
+        find(&tree, "i"),
+        find(&tree, "s"),
+        find(&tree, "u"),
+    );
+    let value = |styled: &Styled, id, p| styled.computed(id).unwrap().value(p).unwrap();
+
+    tree.set_attribute(i, "class", "on");
+    let restyled = engine.update(&mut styled, &tree, &host);
+    assert_eq!(value(&styled, a, "color"), RED, "descendant class");
+    assert!(restyled < total, "{restyled} of {total}");
+
+    tree.remove_attribute(i, "class");
+    engine.update(&mut styled, &tree, &host);
+    assert_ne!(value(&styled, a, "color"), RED, "class removed");
+
+    let b = tree.create_element(ui_tree::Namespace::Html, "b");
+    tree.append(i, b);
+    let restyled = engine.update(&mut styled, &tree, &host);
+    assert_eq!(value(&styled, a, "text-indent"), "2px", "descendant added");
+    assert!(restyled < total, "{restyled} of {total}");
+
+    tree.remove(b);
+    engine.update(&mut styled, &tree, &host);
+    assert_eq!(
+        value(&styled, a, "text-indent"),
+        "0px",
+        "descendant removed"
+    );
+
+    tree.set_attribute(u, "class", "on");
+    engine.update(&mut styled, &tree, &host);
+    assert_eq!(value(&styled, s, "color"), RED, "next sibling class");
+}

@@ -509,7 +509,7 @@ where
         let selector_caches = &mut self.context.thread_local.selector_caches;
         let mut matching_context = MatchingContext::new_for_visited(
             MatchingMode::Normal,
-            Some(bloom_filter),
+            (!self.context.shared.options.disable_bloom_filter).then_some(bloom_filter),
             selector_caches,
             visited_handling,
             self.context.shared.quirks_mode(),
@@ -579,7 +579,7 @@ where
 
         let mut matching_context = MatchingContext::<'_, E::Impl>::new_for_visited(
             MatchingMode::ForStatelessPseudoElement,
-            Some(bloom_filter),
+            (!self.context.shared.options.disable_bloom_filter).then_some(bloom_filter),
             selector_caches,
             visited_handling,
             self.context.shared.quirks_mode(),

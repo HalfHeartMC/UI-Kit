@@ -19,6 +19,7 @@ use ui_tree::{Mode, NodeId, Tree};
 
 pub use device::Viewport;
 pub use sheets::{SheetRequest, sheet_requests};
+pub use traverse::Shortcuts;
 pub use ui_css_adapter::HostData;
 
 const BASE: &str = "asset:///";
@@ -87,7 +88,7 @@ impl Styled {
 pub struct Engine {
     stylist: Stylist,
     lock: SharedRwLock,
-    pub share_styles: bool,
+    pub shortcuts: Shortcuts,
     base: String,
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -103,7 +104,7 @@ impl Engine {
         let mut engine = Engine {
             stylist: Stylist::new(device::device(viewport, quirks), quirks),
             lock: SharedRwLock::new(),
-            share_styles: true,
+            shortcuts: Shortcuts::default(),
             base: BASE.to_owned(),
             diagnostics: Vec::new(),
         };
@@ -173,8 +174,8 @@ impl Engine {
 
     pub fn style(&mut self, tree: &Tree, host: &HostData) -> Styled {
         let document = StyleDocument::new(tree, host, self.lock.clone(), &self.address(""));
-        let share = self.share_styles;
-        traverse::run(&mut self.stylist, &document, &SnapshotMap::new(), share);
+        let shortcuts = self.shortcuts;
+        traverse::run(&mut self.stylist, &document, &SnapshotMap::new(), shortcuts);
         Styled { document }
     }
 
@@ -182,8 +183,8 @@ impl Engine {
         let mut next = StyleDocument::new(tree, host, self.lock.clone(), &self.address(""));
         let snapshots = next.adopt(&styled.document);
         let before: Vec<_> = next.elements().map(|node| node.style()).collect();
-        let share = self.share_styles;
-        traverse::run(&mut self.stylist, &next, &snapshots, share);
+        let shortcuts = self.shortcuts;
+        traverse::run(&mut self.stylist, &next, &snapshots, shortcuts);
         styled.document = next;
         styled
             .document

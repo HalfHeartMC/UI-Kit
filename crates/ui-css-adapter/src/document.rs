@@ -355,10 +355,28 @@ impl StyleDocument {
             .any(|&c| self.nodes[c].element.is_some() || self.nodes[c].has_text)
     }
 
-    fn uses_has(&self) -> bool {
-        let anchors = ElementSelectorFlags::ANCHORS_RELATIVE_SELECTOR
+    fn has_anchors_near(&self, changed: &[usize]) -> Vec<usize> {
+        let anchor = ElementSelectorFlags::ANCHORS_RELATIVE_SELECTOR
             | ElementSelectorFlags::ANCHORS_RELATIVE_SELECTOR_NON_SUBJECT;
-        self.nodes.iter().any(|n| n.flags.get().intersects(anchors))
+        let mut found = Vec::new();
+        let mut seen = vec![false; self.nodes.len()];
+        for &start in changed {
+            let mut next = Some(start);
+            while let Some(index) = next {
+                let mut sibling = Some(index);
+                while let Some(candidate) = sibling {
+                    if std::mem::replace(&mut seen[candidate], true) {
+                        break;
+                    }
+                    if self.nodes[candidate].flags.get().intersects(anchor) {
+                        found.push(self.parent_element_or_self(candidate));
+                    }
+                    sibling = self.nodes[candidate].previous;
+                }
+                next = self.nodes[index].parent;
+            }
+        }
+        found
     }
 
     fn child_sources(&self, index: usize) -> Vec<(NodeId, bool)> {
@@ -377,6 +395,7 @@ impl StyleDocument {
             .collect();
         let mut snapshots = SnapshotMap::new();
         let mut reshaped = Vec::new();
+        let mut changed = Vec::new();
         let mut restyle = Vec::new();
         for index in 0..self.nodes.len() {
             let Some(&from) = previous.get(&self.nodes[index].source) else {
@@ -385,6 +404,7 @@ impl StyleDocument {
             let before = &old.nodes[from];
             if old.child_sources(from) != self.child_sources(index) {
                 reshaped.push(index);
+                changed.push(index);
                 if old.is_empty_node(from) != self.is_empty_node(index) {
                     reshaped.push(self.parent_element_or_self(index));
                 }
@@ -400,6 +420,9 @@ impl StyleDocument {
                 restyle.push(self.parent_element_or_self(index));
             }
             let style_changed = was.style_text != is.style_text;
+            if state_changed || was.states != is.states {
+                changed.push(index);
+            }
             if state_changed {
                 snapshots.insert(OpaqueNode(index + 1), snapshot(was, is));
                 self.nodes[index].has_snapshot.set(true);
@@ -419,9 +442,7 @@ impl StyleDocument {
                 self.mark_ancestors(index);
             }
         }
-        if !reshaped.is_empty() && old.uses_has() {
-            restyle.extend(self.root_element().map(|root| root.index));
-        }
+        restyle.extend(self.has_anchors_near(&changed));
         restyle.extend(
             reshaped
                 .into_iter()
