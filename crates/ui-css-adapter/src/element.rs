@@ -274,6 +274,9 @@ impl Element for &Node {
         if let NonTSPseudoClass::CustomState(name) = pseudo_class {
             return self.has_custom_state(&name.0);
         }
+        if let NonTSPseudoClass::Lang(lang) = pseudo_class {
+            return self.match_element_lang(None, lang);
+        }
         let flag = pseudo_class.state_flag();
         !flag.is_empty() && self.info().state.intersects(flag)
     }
@@ -537,15 +540,29 @@ impl<'a> TElement for &'a Node {
     }
 
     fn lang_attr(&self) -> Option<AtomString> {
-        None
+        let value = self
+            .info()
+            .attributes
+            .iter()
+            .find(|(name, _)| &*name.0 == "lang");
+        value.map(|(_, value)| AtomString::from(value.as_str()))
     }
 
     fn match_element_lang(
         &self,
-        _override_lang: Option<Option<AtomString>>,
-        _value: &style::selector_parser::Lang,
+        override_lang: Option<Option<AtomString>>,
+        value: &style::selector_parser::Lang,
     ) -> bool {
-        false
+        let lang = override_lang.unwrap_or_else(|| {
+            std::iter::successors(Some(*self), TElement::traversal_parent)
+                .find_map(|node| node.lang_attr())
+        });
+        let Some(lang) = lang else {
+            return false;
+        };
+        let (lang, wanted) = (lang.to_ascii_lowercase(), value.to_ascii_lowercase());
+        lang.strip_prefix(&wanted)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
     }
 
     fn is_html_document_body_element(&self) -> bool {

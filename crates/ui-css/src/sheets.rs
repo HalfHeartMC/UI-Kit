@@ -33,9 +33,10 @@ pub fn sheet_requests(tree: &Tree) -> Vec<SheetRequest> {
         .collect()
 }
 
-const TRUE_ON_REFERENCE: [&str; 2] = [
+const TRUE_ON_REFERENCE: [&str; 3] = [
     "not (-moz-pref(\"dom.headingoffset.enabled\"))",
     "not (-moz-platform: windows)",
+    "-moz-pref(\"mathml.font_family_math.enabled\")",
 ];
 
 fn reference_conditions(sheet: &str) -> String {
@@ -58,7 +59,10 @@ pub(crate) fn user_agent(mode: Mode) -> Vec<String> {
     if mode == Mode::Quirks {
         sheets.push(include_str!("../ua/quirk.css"));
     }
-    sheets.into_iter().map(reference_conditions).collect()
+    sheets
+        .into_iter()
+        .map(|sheet| crate::split::one_selector_per_rule(&reference_conditions(sheet)))
+        .collect()
 }
 
 pub(crate) fn parse(

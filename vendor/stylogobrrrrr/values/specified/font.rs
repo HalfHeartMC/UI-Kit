@@ -1000,6 +1000,9 @@ impl FontSize {
     /// of different styles and font instances when "random" floating-point sizes are used.
     #[inline]
     pub fn quantize_font_size(size: CSSPixelLength) -> CSSPixelLength {
+        if cfg!(feature = "servo") {
+            return size;
+        }
         // If the size is < 1024px and >= 0.1px, just snap to an integer number of appUnits.
         if size.px() < 1024.0 && size.px() >= 0.1 {
             return CSSPixelLength::from(app_units::Au::from_f32_px(size.px()));

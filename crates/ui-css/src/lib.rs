@@ -3,6 +3,7 @@ mod import;
 mod prefs;
 mod resolved;
 mod sheets;
+mod split;
 mod traverse;
 
 use style::context::QuirksMode;

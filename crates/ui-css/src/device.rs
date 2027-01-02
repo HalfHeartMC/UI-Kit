@@ -36,7 +36,7 @@ impl FontMetricsProvider for NoFonts {
 
     fn base_size_for_generic(&self, generic: GenericFontFamily) -> Length {
         Length::new(match generic {
-            GenericFontFamily::Monospace => 13.0,
+            GenericFontFamily::Monospace => 12.0,
             _ => 16.0,
         })
     }

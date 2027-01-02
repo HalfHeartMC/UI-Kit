@@ -3,3 +3,11 @@ textarea { font-family: monospace; font-size: 12px; }
 select { background-color: ButtonFace; }
 button:enabled:hover, input:where([type="reset"], [type="button"], [type="submit"], [type="color"]):enabled:hover { background-color: rgb(208, 208, 215); }
 button:enabled:active:hover, input:where([type="reset"], [type="button"], [type="submit"], [type="color"]):enabled:active:hover { background-color: rgb(177, 177, 185); }
+input[type="image"] { font-size: 13px; }
+input[type="date"] { font-family: monospace; }
+input:disabled, textarea:disabled, select:disabled { background-color: rgba(255, 255, 255, 0.5); }
+button:disabled, input:where([type="reset"], [type="button"], [type="submit"], [type="color"]):disabled { color: GrayText; background-color: rgba(233, 233, 237, 0.5); cursor: auto; }
+progress { border-color: rgb(143, 143, 157); }
+select[multiple] { overflow-x: hidden; overflow-y: scroll; alignment-baseline: text-bottom; }
+:lang(ja) { text-emphasis-position: over; }
+select[multiple] { background-color: Field; }

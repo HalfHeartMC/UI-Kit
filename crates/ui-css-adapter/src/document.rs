@@ -18,6 +18,8 @@ use style::{Atom, LocalName, Namespace};
 use stylo_dom::ElementState;
 use ui_tree::{Kind, Mode, NodeId, Tree};
 
+use crate::hints;
+
 #[derive(Clone)]
 pub struct ElementInfo {
     pub(crate) style_text: String,
@@ -79,30 +81,34 @@ fn within(tree: &Tree, target: Option<NodeId>, id: NodeId) -> bool {
 fn presentational_hints(
     tree: &Tree,
     id: NodeId,
-    name: &str,
+    namespace: ui_tree::Namespace,
     lock: &SharedRwLock,
     url: &UrlExtraData,
     quirks: QuirksMode,
 ) -> Option<Arc<Locked<PropertyDeclarationBlock>>> {
-    if !matches!(name, "img" | "canvas" | "video") {
-        return None;
-    }
-    let number = |attribute: &str| tree.attribute(id, attribute)?.trim().parse::<u32>().ok();
-    let (width, height) = (number("width"), number("height"));
-    let mut css = String::new();
-    if name != "canvas" {
-        for (property, value) in [("width", width), ("height", height)] {
-            if let Some(value) = value {
-                css.push_str(&format!("{property}:{value}px;"));
-            }
-        }
-    }
-    if let (Some(width), Some(height)) = (width, height) {
-        css.push_str(&format!("aspect-ratio:auto {width} / {height};"));
-    }
+    let css = hints::css(tree, id, namespace);
     (!css.is_empty()).then(|| {
         let block = parse_style_attribute(&css, url, None, quirks, CssRuleType::Style);
         Arc::new(lock.wrap(block))
+    })
+}
+
+fn disabled(tree: &Tree, id: NodeId) -> bool {
+    if tree.attribute(id, "disabled").is_some() {
+        return true;
+    }
+    let mut inside = id;
+    tree.ancestors(id).any(|parent| {
+        let legend = tree
+            .children(parent)
+            .find(|&child| tree.name(child) == Some("legend"));
+        let disabling = match tree.name(parent) {
+            Some("fieldset") => legend != Some(inside),
+            Some("optgroup" | "select") => tree.name(id) == Some("option"),
+            _ => false,
+        };
+        inside = parent;
+        disabling && tree.attribute(parent, "disabled").is_some()
     })
 }
 
@@ -141,9 +147,9 @@ fn element_info(
     }
     if matches!(
         name,
-        "button" | "input" | "select" | "textarea" | "option" | "fieldset"
+        "button" | "input" | "select" | "textarea" | "option" | "optgroup" | "fieldset"
     ) {
-        state |= if has("disabled") {
+        state |= if disabled(tree, id) {
             ElementState::DISABLED
         } else {
             ElementState::ENABLED
@@ -179,7 +185,7 @@ fn element_info(
             .iter()
             .map(|&c| AtomIdent::from(tree.atom_name(c)))
             .collect(),
-        hints: presentational_hints(tree, id, name, lock, url, quirks),
+        hints: presentational_hints(tree, id, namespace, lock, url, quirks),
         attributes,
         states: host
             .states

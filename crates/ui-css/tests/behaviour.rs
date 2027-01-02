@@ -266,3 +266,11 @@ fn has_selectors_follow_changes_without_restyling_everything() {
     engine.update(&mut styled, &tree, &host);
     assert_eq!(value(&styled, s, "color"), RED, "next sibling class");
 }
+
+#[test]
+fn lang_selectors_use_the_nearest_lang_attribute() {
+    let plain = |_| HostData::default();
+    let html = "<div lang=en-GB><p id=t></p></div>";
+    assert_eq!(color(html, "p:lang(en) { color: red }", 800.0, plain), RED);
+    assert_ne!(color(html, "p:lang(e) { color: red }", 800.0, plain), RED);
+}

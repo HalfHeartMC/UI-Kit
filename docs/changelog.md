@@ -22,3 +22,4 @@
 - All compared style values match Firefox. Node changes restyle only the area around them.
 - :has() updates after changes, and the bloom filter can be switched off for testing.
 - Checked changes, containers, imports and input states against Firefox. Fixed headings, container units and button hover colors.
+- A page with every element was compared with Firefox and the gaps it showed were fixed.
