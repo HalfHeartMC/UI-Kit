@@ -13,6 +13,7 @@ pub struct Case {
     pub height: u64,
     pub ratio: f64,
     pub steps: Vec<Value>,
+    pub changes: Vec<Value>,
 }
 
 pub fn parse(name: String, url: String, settings: &str, steps: &str) -> Result<Case> {
@@ -33,6 +34,7 @@ pub fn parse(name: String, url: String, settings: &str, steps: &str) -> Result<C
         height,
         ratio,
         steps,
+        changes: Vec::new(),
     })
 }
 
@@ -44,6 +46,7 @@ pub fn web_case(base: &str, path: &str) -> Case {
         height: 600,
         ratio: 1.0,
         steps: Vec::new(),
+        changes: Vec::new(),
     }
 }
 
@@ -64,7 +67,12 @@ pub fn load_all(corpus: &Path) -> Result<Vec<Case>> {
             "[]".to_owned()
         };
         let url = format!("file://{}", folder.join("index.html").display());
-        cases.push(parse(name, url, &settings, &steps)?);
+        let mut case = parse(name, url, &settings, &steps)?;
+        let changes = folder.join("changes.json");
+        if changes.exists() {
+            case.changes = serde_json::from_str(&fs::read_to_string(changes)?)?;
+        }
+        cases.push(case);
     }
     cases.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(cases)

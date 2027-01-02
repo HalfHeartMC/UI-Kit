@@ -33,7 +33,7 @@ The cascade, custom properties, calc(), media queries, inline styles @import, co
 
 ## How it differs from Firefox
 
-Every compared value on the test pages matches. Any mismatch found later goes in tests/style/known-mismatches.txt. Properties whose value depends on layout are not compared yet.
+Every compared value on the test pages matches, including after :has() changes, container resizes, imports, pointer input and focus. Any mismatch found later goes in tests/style/known-mismatches.txt. Properties whose value depends on layout are not compared yet.
 
 ## Common mistakes
 

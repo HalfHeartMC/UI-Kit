@@ -105,6 +105,11 @@ fn run(mode: &str, firefox: &str, geckodriver: &str) -> Result<bool> {
             let name = format!("{}/step-{}", case.name, index + 1);
             run.check(&name, &session.version, &session.snapshot()?)?;
         }
+        for (index, changes) in case.changes.iter().enumerate() {
+            session.change(changes)?;
+            let name = format!("{}/step-{}", case.name, index + 1);
+            run.check(&name, &session.version, &session.snapshot()?)?;
+        }
         if !case.steps.is_empty() {
             shared = None;
         }

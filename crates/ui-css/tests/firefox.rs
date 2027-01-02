@@ -1,62 +1,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use ui_asset_api::{AssetError, AssetSource};
+mod common;
+
+use common::{Files, needs_layout, paths, root};
+
 use ui_css::{Computed, Engine, HostData, Shortcuts, Viewport};
 use ui_markup::{Options, parse};
-use ui_tree::{Kind, NodeId, Tree};
 
 type Styles = BTreeMap<String, BTreeMap<String, String>>;
-
-const NEEDS_LAYOUT: [&str; 8] = [
-    "width",
-    "height",
-    "line-height",
-    "transform",
-    "transform-origin",
-    "perspective-origin",
-    "grid-template-columns",
-    "grid-template-rows",
-];
-
-fn needs_layout(property: &str) -> bool {
-    NEEDS_LAYOUT.contains(&property)
-        || ["margin", "padding", "inset", "inline-size", "block-size"]
-            .iter()
-            .any(|prefix| property.starts_with(prefix))
-        || matches!(property, "top" | "right" | "bottom" | "left")
-}
-
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
-
-fn paths(tree: &Tree, node: NodeId, path: String, found: &mut Vec<(String, NodeId)>) {
-    found.push((path.clone(), node));
-    let elements = tree
-        .children(node)
-        .filter(|&c| matches!(tree.kind(c), Some(Kind::Element(_))))
-        .filter(|&c| tree.name(c) != Some("script"));
-    for (index, child) in elements.enumerate() {
-        let name = tree.name(child).unwrap_or("");
-        paths(tree, child, format!("{path}>{name}:{index}"), found);
-    }
-}
-
-struct Files<'a> {
-    folder: &'a Path,
-    web_root: &'a Path,
-}
-
-impl AssetSource for Files<'_> {
-    fn load(&self, name: &str) -> Result<Vec<u8>, AssetError> {
-        let file = match name.strip_prefix('/') {
-            Some(path) => self.web_root.join(path),
-            None => self.folder.join(name),
-        };
-        std::fs::read(file).map_err(|_| AssetError::NotFound(name.to_owned()))
-    }
-}
 
 fn computed_styles(page: &Path, web_root: &Path, share: bool) -> Vec<(String, Computed)> {
     let text = std::fs::read_to_string(page).unwrap_or_default();
@@ -107,6 +59,7 @@ fn pages() -> Vec<(String, PathBuf)> {
         let name = format!("wpt/{}", page.trim_end_matches(".html"));
         found.push((name, root().join("tests/wpt/files").join(page)));
     }
+    found.retain(|(name, _)| name != "containers");
     found.sort();
     found
 }

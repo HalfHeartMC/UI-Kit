@@ -1,0 +1,7 @@
+[
+  [["set", "a", "style", "width: 260px"]],
+  [["set", "b", "style", "width: 90px"]],
+  [["set", "inner", "style", "width: 380px"]],
+  [["set", "e", "style", "height: 60px"]],
+  [["remove", "a", "style"]]
+]

@@ -109,7 +109,7 @@ impl Engine {
             diagnostics: Vec::new(),
         };
         for text in sheets::user_agent(mode) {
-            engine.append(text, Origin::UserAgent);
+            engine.append(&text, Origin::UserAgent);
         }
         engine
     }

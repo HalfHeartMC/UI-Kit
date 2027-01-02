@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+body { margin: 0; font: 16px/20px "DejaVu Sans"; }
+@import "one.css";
+@import url(two.css) screen and (min-width: 500px);
+@import url("three.css") (max-width: 100px);
+@import "layered.css" layer(base);
+@import "supported.css" supports(display: flex);
+@import "unsupported.css" supports(not (display: flex));
+@layer base { #d { letter-spacing: 9px } }
+#a { text-indent: 7px }
+</style>
+<p id="a">a</p><p id="b">b</p><p id="c">c</p><p id="d">d</p><p id="e">e</p><p id="f">f</p>

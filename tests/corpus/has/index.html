@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+body { margin: 0; font: 16px/20px "DejaVu Sans"; }
+#a:has(.on) { color: red }
+#a:has(b) { text-indent: 2px }
+#s:has(+ .on) { color: rgb(0, 128, 0) }
+#s:has(~ em) { letter-spacing: 3px }
+section:has(> #a em) p { color: blue }
+#a:not(:has(*)) { word-spacing: 4px }
+.box:has(> .on + i) { text-transform: uppercase }
+body:has(#u.on) h1 { font-style: italic }
+</style>
+<h1 id="h">title</h1>
+<section id="one"><div id="a"><i id="i">i</i></div></section>
+<section id="two"><p id="p">p</p></section>
+<section id="three" class="box"><b id="s">s</b><u id="u">u</u><i id="k">k</i></section>

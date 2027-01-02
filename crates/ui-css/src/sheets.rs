@@ -33,7 +33,20 @@ pub fn sheet_requests(tree: &Tree) -> Vec<SheetRequest> {
         .collect()
 }
 
-pub(crate) fn user_agent(mode: Mode) -> Vec<&'static str> {
+const TRUE_ON_REFERENCE: [&str; 2] = [
+    "not (-moz-pref(\"dom.headingoffset.enabled\"))",
+    "not (-moz-platform: windows)",
+];
+
+fn reference_conditions(sheet: &str) -> String {
+    TRUE_ON_REFERENCE
+        .iter()
+        .fold(sheet.to_owned(), |text, condition| {
+            text.replace(&format!("@media {condition}"), "@media all")
+        })
+}
+
+pub(crate) fn user_agent(mode: Mode) -> Vec<String> {
     let mut sheets = vec![
         include_str!("../ua/ua.css"),
         include_str!("../ua/html.css"),
@@ -45,7 +58,7 @@ pub(crate) fn user_agent(mode: Mode) -> Vec<&'static str> {
     if mode == Mode::Quirks {
         sheets.push(include_str!("../ua/quirk.css"));
     }
-    sheets
+    sheets.into_iter().map(reference_conditions).collect()
 }
 
 pub(crate) fn parse(

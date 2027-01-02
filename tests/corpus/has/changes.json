@@ -1,0 +1,13 @@
+[
+  [["set", "i", "class", "on"]],
+  [["remove", "i", "class"]],
+  [["append", "i", "b", "b"]],
+  [["delete", "b"]],
+  [["append", "a", "em", "e"]],
+  [["delete", "e"]],
+  [["set", "u", "class", "on"]],
+  [["remove", "u", "class"]],
+  [["append", "three", "em", "f"]],
+  [["delete", "i"]],
+  [["delete", "f"]]
+]

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+body { margin: 0; font: 16px/20px "DejaVu Sans"; }
+div, button, input { display: block; width: 100px; height: 40px; margin: 0; padding: 0; border: 0; font: inherit; }
+input { caret-color: transparent; }
+:hover { text-indent: 1px; }
+:active { letter-spacing: 2px; }
+:focus { color: red; outline: none; }
+:focus-visible { word-spacing: 3px; }
+:focus-within { text-transform: uppercase; }
+#box:has(:hover) { font-style: italic; }
+#box:has(:focus) { font-weight: 700; }
+body:has(#t:focus-visible) #last { color: blue; }
+#first:hover + div { color: rgb(0, 128, 0); }
+</style>
+<div id="box"><button id="b" type="button">go</button></div>
+<div id="first">one</div>
+<div id="second">two</div>
+<input id="t" type="text">
+<div id="last">end</div>

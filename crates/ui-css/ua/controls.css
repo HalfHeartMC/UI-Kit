@@ -1,3 +1,5 @@
 button, input, select { font-family: sans-serif; font-size: 13.3333px; }
 textarea { font-family: monospace; font-size: 12px; }
 select { background-color: ButtonFace; }
+button:enabled:hover, input:where([type="reset"], [type="button"], [type="submit"], [type="color"]):enabled:hover { background-color: rgb(208, 208, 215); }
+button:enabled:active:hover, input:where([type="reset"], [type="button"], [type="submit"], [type="color"]):enabled:active:hover { background-color: rgb(177, 177, 185); }
