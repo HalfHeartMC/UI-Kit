@@ -6,7 +6,9 @@ use style::media_queries::MediaList;
 use style::servo_arc::Arc;
 use style::shared_lock::{Locked, SharedRwLock};
 use style::stylesheets::import_rule::{ImportLayer, ImportSheet, ImportSupportsCondition};
-use style::stylesheets::{AllowImportRules, ImportRule, Origin, Stylesheet, StylesheetLoader};
+use style::stylesheets::{
+    AllowImportRules, ImportRule, Origin, Stylesheet, StylesheetLoader, UrlExtraData,
+};
 use style::values::CssUrl;
 use ui_asset_api::AssetSource;
 use ui_diag::{Diagnostic, Severity};
@@ -63,15 +65,11 @@ impl StylesheetLoader for Loader<'_> {
         supports: Option<ImportSupportsCondition>,
         layer: ImportLayer,
     ) -> Arc<Locked<ImportRule>> {
-        let name = url
-            .as_str()
-            .strip_prefix(crate::BASE)
-            .unwrap_or(url.as_str());
-        let text = self.text(name);
+        let text = self.text(crate::asset_name(url.as_str()));
         self.depth.set(self.depth.get() + 1);
         let sheet = Stylesheet::from_str(
             &text,
-            crate::url_for(name),
+            url::Url::parse(url.as_str()).map_or_else(|_| crate::url(), UrlExtraData::from),
             Origin::Author,
             media,
             lock.clone(),

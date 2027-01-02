@@ -7,6 +7,8 @@ These are kept here only and are not sent upstream.
 - properties/shorthands.rs: the serializers for container, offset, animation-range, column-rule and -webkit-text-stroke are built.
 - properties/properties.mako.rs: the expected size of ComputedValues is 248 bytes.
 - stylesheets/rule_parser.rs: @container rules are parsed.
+- values/specified/background.rs: background-attachment accepts local.
+- device/servo.rs: the light theme button face and button border colors are the Firefox ones.
 - values/specified/font.rs: FontPalette can be serialized.
 - values/computed/font.rs: a quoted font family name stays quoted, as in Firefox.
 - values/specified/position.rs: anchors-visible is the spelling that is written out.

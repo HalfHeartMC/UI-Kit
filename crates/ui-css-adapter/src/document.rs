@@ -30,6 +30,7 @@ pub struct ElementInfo {
     pub(crate) attributes: Vec<(LocalName, String)>,
     pub(crate) states: Vec<AtomIdent>,
     pub(crate) style: Option<Arc<Locked<PropertyDeclarationBlock>>>,
+    pub(crate) hints: Option<Arc<Locked<PropertyDeclarationBlock>>>,
     pub(crate) state: ElementState,
 }
 
@@ -73,6 +74,36 @@ pub struct HostData {
 
 fn within(tree: &Tree, target: Option<NodeId>, id: NodeId) -> bool {
     target.is_some_and(|t| t == id || tree.ancestors(t).any(|a| a == id))
+}
+
+fn presentational_hints(
+    tree: &Tree,
+    id: NodeId,
+    name: &str,
+    lock: &SharedRwLock,
+    url: &UrlExtraData,
+    quirks: QuirksMode,
+) -> Option<Arc<Locked<PropertyDeclarationBlock>>> {
+    if !matches!(name, "img" | "canvas" | "video") {
+        return None;
+    }
+    let number = |attribute: &str| tree.attribute(id, attribute)?.trim().parse::<u32>().ok();
+    let (width, height) = (number("width"), number("height"));
+    let mut css = String::new();
+    if name != "canvas" {
+        for (property, value) in [("width", width), ("height", height)] {
+            if let Some(value) = value {
+                css.push_str(&format!("{property}:{value}px;"));
+            }
+        }
+    }
+    if let (Some(width), Some(height)) = (width, height) {
+        css.push_str(&format!("aspect-ratio:auto {width} / {height};"));
+    }
+    (!css.is_empty()).then(|| {
+        let block = parse_style_attribute(&css, url, None, quirks, CssRuleType::Style);
+        Arc::new(lock.wrap(block))
+    })
 }
 
 fn element_info(
@@ -148,6 +179,7 @@ fn element_info(
             .iter()
             .map(|&c| AtomIdent::from(tree.atom_name(c)))
             .collect(),
+        hints: presentational_hints(tree, id, name, lock, url, quirks),
         attributes,
         states: host
             .states
@@ -244,14 +276,6 @@ impl StyleDocument {
     }
 }
 
-fn same(a: &ElementInfo, b: &ElementInfo) -> bool {
-    a.attributes == b.attributes
-        && a.states == b.states
-        && a.state == b.state
-        && a.style_text == b.style_text
-        && a.container == b.container
-}
-
 fn snapshot(old: &ElementInfo, new: &ElementInfo) -> Snapshot {
     let mut snapshot = Snapshot::new();
     if old.state != new.state {
@@ -297,22 +321,15 @@ fn snapshot(old: &ElementInfo, new: &ElementInfo) -> Snapshot {
 }
 
 impl StyleDocument {
-    fn same_shape(&self, other: &StyleDocument) -> bool {
-        self.nodes.len() == other.nodes.len()
-            && self.nodes.iter().zip(&other.nodes).all(|(a, b)| {
-                a.source == b.source
-                    && a.parent == b.parent
-                    && a.has_text == b.has_text
-                    && a.element.as_ref().map(|e| (&e.local, &e.namespace))
-                        == b.element.as_ref().map(|e| (&e.local, &e.namespace))
-            })
-    }
-
-    fn hint(&self, index: usize, hint: RestyleHint) {
+    fn hint_subtree(&self, index: usize) {
         let node = &self.nodes[index];
         if node.has_data.get() {
-            node.data.borrow_mut().hint.insert(hint);
+            node.data
+                .borrow_mut()
+                .hint
+                .insert(RestyleHint::restyle_subtree());
         }
+        self.mark_ancestors(index);
     }
 
     fn mark_ancestors(&self, index: usize) {
@@ -323,37 +340,99 @@ impl StyleDocument {
         }
     }
 
-    pub fn apply(&mut self, mut new: Box<StyleDocument>) -> Option<SnapshotMap> {
-        if !self.same_shape(&new) {
-            return None;
-        }
+    fn parent_element_or_self(&self, index: usize) -> usize {
+        self.nodes[index]
+            .parent
+            .filter(|&p| self.nodes[p].element.is_some())
+            .unwrap_or(index)
+    }
+
+    fn is_empty_node(&self, index: usize) -> bool {
+        let node = &self.nodes[index];
+        !node
+            .children
+            .iter()
+            .any(|&c| self.nodes[c].element.is_some() || self.nodes[c].has_text)
+    }
+
+    fn uses_has(&self) -> bool {
+        let anchors = ElementSelectorFlags::ANCHORS_RELATIVE_SELECTOR
+            | ElementSelectorFlags::ANCHORS_RELATIVE_SELECTOR_NON_SUBJECT;
+        self.nodes.iter().any(|n| n.flags.get().intersects(anchors))
+    }
+
+    fn child_sources(&self, index: usize) -> Vec<(NodeId, bool)> {
+        self.nodes[index]
+            .children
+            .iter()
+            .map(|&c| (self.nodes[c].source, self.nodes[c].has_text))
+            .collect()
+    }
+
+    pub fn adopt(&mut self, old: &StyleDocument) -> SnapshotMap {
+        let previous: HashMap<NodeId, usize> = old
+            .nodes
+            .iter()
+            .map(|node| (node.source, node.index))
+            .collect();
         let mut snapshots = SnapshotMap::new();
+        let mut reshaped = Vec::new();
+        let mut restyle = Vec::new();
         for index in 0..self.nodes.len() {
-            self.nodes[index].has_snapshot.set(false);
-            self.nodes[index].snapshot_handled.set(false);
-            let Some(info) = new.nodes[index].element.take() else {
+            let Some(&from) = previous.get(&self.nodes[index].source) else {
                 continue;
             };
-            let Some(old) = self.nodes[index].element.replace(info.clone()) else {
+            let before = &old.nodes[from];
+            if old.child_sources(from) != self.child_sources(index) {
+                reshaped.push(index);
+                if old.is_empty_node(from) != self.is_empty_node(index) {
+                    reshaped.push(self.parent_element_or_self(index));
+                }
+            }
+            let (Some(was), Some(is)) = (&before.element, &self.nodes[index].element) else {
                 continue;
             };
-            if same(&old, &info) {
+            if !before.has_data.get() {
                 continue;
             }
-            if old.states != info.states || old.container != info.container {
-                let target = self.nodes[index].parent.filter(|&p| p != 0);
-                self.hint(target.unwrap_or(index), RestyleHint::restyle_subtree());
-                self.mark_ancestors(target.unwrap_or(index));
+            let state_changed = was.state != is.state || was.attributes != is.attributes;
+            if was.states != is.states || was.container != is.container {
+                restyle.push(self.parent_element_or_self(index));
             }
-            if old.style_text != info.style_text {
-                self.hint(index, RestyleHint::RESTYLE_STYLE_ATTRIBUTE);
-            }
-            if old.state != info.state || old.attributes != info.attributes {
+            let style_changed = was.style_text != is.style_text;
+            if state_changed {
+                snapshots.insert(OpaqueNode(index + 1), snapshot(was, is));
                 self.nodes[index].has_snapshot.set(true);
-                snapshots.insert(OpaqueNode(index + 1), snapshot(&old, &info));
+                self.mark_ancestors(index);
             }
-            self.mark_ancestors(index);
+            let data = std::mem::take(&mut *before.data.borrow_mut());
+            self.nodes[index].data = ElementDataWrapper::default();
+            *self.nodes[index].data.borrow_mut() = data;
+            self.nodes[index].has_data.set(true);
+            self.nodes[index].flags.set(before.flags.get());
+            if style_changed {
+                let node = &self.nodes[index];
+                node.data
+                    .borrow_mut()
+                    .hint
+                    .insert(RestyleHint::RESTYLE_STYLE_ATTRIBUTE);
+                self.mark_ancestors(index);
+            }
         }
-        Some(snapshots)
+        if !reshaped.is_empty() && old.uses_has() {
+            restyle.extend(self.root_element().map(|root| root.index));
+        }
+        restyle.extend(
+            reshaped
+                .into_iter()
+                .filter_map(|index| match self.nodes[index].element {
+                    Some(_) => Some(index),
+                    None => self.root_element().map(|root| root.index),
+                }),
+        );
+        for index in restyle {
+            self.hint_subtree(index);
+        }
+        snapshots
     }
 }

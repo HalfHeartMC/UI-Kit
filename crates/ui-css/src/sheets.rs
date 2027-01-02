@@ -38,6 +38,7 @@ pub(crate) fn user_agent(mode: Mode) -> Vec<&'static str> {
         include_str!("../ua/ua.css"),
         include_str!("../ua/html.css"),
         include_str!("../ua/forms.css"),
+        include_str!("../ua/controls.css"),
         include_str!("../ua/svg.css"),
         include_str!("../ua/mathml.css"),
     ];

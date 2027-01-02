@@ -29,11 +29,11 @@ stylo runs the cascade over the node tree through ui-css-adapter.
 
 ## What is supported and what is not
 
-The cascade, custom properties, calc(), media queries, inline styles @import, container queries, hover, press and focus set by the host, and host states written as `:state(name)` are supported. The host gives container sizes. After a change to attributes or states only the affected elements are restyled. Adding, removing or moving a node restyles the whole document. The library uses stylogobrrrrr, a fork of stylo that enables properties the published crate leaves out. Its changes are in vendor/stylogobrrrrr/PATCHES.md.
+The cascade, custom properties, calc(), media queries, inline styles @import, container queries, hover, press and focus set by the host, and host states written as `:state(name)` are supported. The host gives container sizes. After a change to attributes or states only the affected elements are restyled. Adding, removing or moving a node restyles the subtree around the change. A stylesheet that uses :has() restyles the whole document after such a change. The library uses stylogobrrrrr, a fork of stylo that enables properties the published crate leaves out. Its changes are in vendor/stylogobrrrrr/PATCHES.md.
 
 ## How it differs from Firefox
 
-The mismatches and their counts are listed in tests/style/known-mismatches.txt. Properties whose value depends on layout are not compared yet.
+Every compared value on the test pages matches. Any mismatch found later goes in tests/style/known-mismatches.txt. Properties whose value depends on layout are not compared yet.
 
 ## Common mistakes
 

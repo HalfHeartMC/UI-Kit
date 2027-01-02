@@ -19,3 +19,4 @@
 - Styles computed with stylo and compared with Firefox.
 - stylo forked as stylogobrrrrr with the missing properties enabled.
 - Restyle of only affected elements, @import, container queries and input states.
+- All compared style values match Firefox. Node changes restyle only the area around them.

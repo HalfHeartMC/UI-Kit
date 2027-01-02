@@ -11,9 +11,11 @@ use style::context::SharedStyleContext;
 use style::data::{ElementDataMut, ElementDataRef};
 use style::dom::{LayoutIterator, NodeInfo, OpaqueNode, TDocument, TElement, TNode, TShadowRoot};
 use style::properties::{ComputedValues, PropertyDeclarationBlock};
+use style::rule_tree::{CascadeLevel, CascadeOrigin, StyleSourceBorrow};
 use style::selector_parser::{NonTSPseudoClass, PseudoElement, RestyleDamage, SelectorImpl};
 use style::servo_arc::{Arc, ArcBorrow};
 use style::shared_lock::{Locked, SharedRwLock};
+use style::stylesheets::layer_rule::LayerOrder;
 use style::stylesheets::scope_rule::ImplicitScopeRoot;
 use style::values::{AtomIdent, AtomString};
 use style::{CaseSensitivityExt, LocalName, Namespace};
@@ -560,11 +562,19 @@ impl<'a> TElement for &'a Node {
             .map(|(_, value)| value.clone())
     }
 
-    fn synthesize_presentational_hints_for_legacy_attributes<'h, V>(&self, _hints: &mut V)
+    fn synthesize_presentational_hints_for_legacy_attributes<'h, V>(&self, hints: &mut V)
     where
         V: selectors::sink::Push<ApplicableDeclarationBlock<'h>>,
         Self: 'h,
     {
+        let node: &'a Node = self;
+        if let Some(block) = &node.info().hints {
+            hints.push(ApplicableDeclarationBlock::from_declarations(
+                StyleSourceBorrow::from_declarations(block.borrow_arc()),
+                CascadeLevel::new(CascadeOrigin::PresHints),
+                LayerOrder::root(),
+            ));
+        }
     }
 
     fn local_name(&self) -> &web_atoms::LocalName {

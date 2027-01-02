@@ -68,6 +68,9 @@ fn computed_styles(page: &Path, web_root: &Path, share: bool) -> Vec<(String, Co
     };
     let mut engine = Engine::new(viewport, parsed.tree.mode);
     engine.share_styles = share;
+    if let Ok(path) = page.strip_prefix(web_root) {
+        engine.set_base(&format!("http://127.0.0.1:8765/{}", path.display()));
+    }
     let source = Files {
         folder: page.parent().unwrap(),
         web_root,

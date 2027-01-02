@@ -23,28 +23,36 @@ pub use ui_css_adapter::HostData;
 
 const BASE: &str = "asset:///";
 
-fn url_for(name: &str) -> UrlExtraData {
-    let base = url::Url::parse(BASE).expect("a constant address");
-    let url = base.join(name).unwrap_or(base);
-    UrlExtraData::from(url)
+fn asset_name(url: &str) -> &str {
+    if let Some(name) = url.strip_prefix(BASE) {
+        return name;
+    }
+    match url.split_once("://") {
+        Some((_, rest)) => rest.find('/').map_or("", |slash| &rest[slash..]),
+        None => url,
+    }
 }
 
 fn url() -> UrlExtraData {
-    url_for("")
+    UrlExtraData::from(url::Url::parse(BASE).expect("a constant address"))
 }
 
 pub struct Computed {
-    style: Arc<ComputedValues>,
     flex_or_grid_item: bool,
+    style: Arc<ComputedValues>,
 }
 
 impl Computed {
     pub fn value(&self, property: &str) -> Option<String> {
         let property = resolved::longhand_for(property);
+        let value = self.raw(property)?;
+        Some(resolved::value(self, property, value))
+    }
+
+    fn raw(&self, property: &str) -> Option<String> {
         let id = PropertyId::parse_enabled_for_all_content(property).ok()?;
         let longhand = id.as_shorthand().err()?;
-        let value = self.style.computed_value_to_string(longhand);
-        Some(resolved::value(property, value, self.flex_or_grid_item))
+        Some(self.style.computed_value_to_string(longhand))
     }
 }
 
@@ -80,6 +88,7 @@ pub struct Engine {
     stylist: Stylist,
     lock: SharedRwLock,
     pub share_styles: bool,
+    base: String,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -95,6 +104,7 @@ impl Engine {
             stylist: Stylist::new(device::device(viewport, quirks), quirks),
             lock: SharedRwLock::new(),
             share_styles: true,
+            base: BASE.to_owned(),
             diagnostics: Vec::new(),
         };
         for text in sheets::user_agent(mode) {
@@ -123,9 +133,20 @@ impl Engine {
         self.stylist.append_stylesheet(sheet, &self.lock.read());
     }
 
+    pub fn set_base(&mut self, address: &str) {
+        address.clone_into(&mut self.base);
+    }
+
+    fn address(&self, name: &str) -> UrlExtraData {
+        let base = url::Url::parse(&self.base).or_else(|_| url::Url::parse(BASE));
+        let base = base.expect("a constant address");
+        UrlExtraData::from(base.join(name).unwrap_or(base))
+    }
+
     pub fn add_sheet(&mut self, name: &str, text: &str, source: &dyn AssetSource) {
         let before = self.diagnostics.len();
-        self.append_with(text, url_for(name), Origin::Author, Some(source));
+        let address = self.address(name);
+        self.append_with(text, address, Origin::Author, Some(source));
         for diagnostic in &mut self.diagnostics[before..] {
             diagnostic.file = name.to_owned();
         }
@@ -151,25 +172,19 @@ impl Engine {
     }
 
     pub fn style(&mut self, tree: &Tree, host: &HostData) -> Styled {
-        let document = StyleDocument::new(tree, host, self.lock.clone(), &url());
+        let document = StyleDocument::new(tree, host, self.lock.clone(), &self.address(""));
         let share = self.share_styles;
         traverse::run(&mut self.stylist, &document, &SnapshotMap::new(), share);
         Styled { document }
     }
 
     pub fn update(&mut self, styled: &mut Styled, tree: &Tree, host: &HostData) -> usize {
-        let before: Vec<_> = styled
-            .document
-            .elements()
-            .map(|node| node.style())
-            .collect();
-        let next = StyleDocument::new(tree, host, self.lock.clone(), &url());
-        let Some(snapshots) = styled.document.apply(next) else {
-            *styled = self.style(tree, host);
-            return styled.document.elements().count();
-        };
+        let mut next = StyleDocument::new(tree, host, self.lock.clone(), &self.address(""));
+        let snapshots = next.adopt(&styled.document);
+        let before: Vec<_> = next.elements().map(|node| node.style()).collect();
         let share = self.share_styles;
-        traverse::run(&mut self.stylist, &styled.document, &snapshots, share);
+        traverse::run(&mut self.stylist, &next, &snapshots, share);
+        styled.document = next;
         styled
             .document
             .elements()

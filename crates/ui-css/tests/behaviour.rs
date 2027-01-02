@@ -184,3 +184,37 @@ fn container_queries_use_the_size_from_the_host() {
     engine.update(&mut styled, &tree, &host);
     assert_eq!(color(&styled), RED);
 }
+
+#[test]
+fn changing_the_tree_keeps_unrelated_styles() {
+    let html = "<section><div id=a></div></section><section><p id=b></p><p></p></section>\
+                <section><div id=c></div></section>";
+    let mut tree = parse(html, &Options::default()).tree;
+    let mut engine = engine();
+    engine.add_sheet(
+        "t",
+        "p + p { color: red } div:empty { text-indent: 1px }",
+        &NoFiles,
+    );
+    let host = HostData::default();
+    let mut styled = engine.style(&tree, &host);
+    let total = styled.elements().count();
+    let a = find(&tree, "a");
+    let added = tree.create_element(ui_tree::Namespace::Html, "p");
+    let second = tree.parent(find(&tree, "b")).unwrap();
+    tree.append(second, added);
+    let restyled = engine.update(&mut styled, &tree, &host);
+    assert!(restyled > 0 && restyled < total, "{restyled} of {total}");
+    let color = |styled: &Styled, id| styled.computed(id).unwrap().value("color").unwrap();
+    assert_eq!(color(&styled, added), RED);
+
+    let text = tree.create_text("x");
+    tree.append(a, text);
+    engine.update(&mut styled, &tree, &host);
+    let indent = styled.computed(a).unwrap().value("text-indent").unwrap();
+    assert_eq!(indent, "0px");
+
+    tree.remove(added);
+    engine.update(&mut styled, &tree, &host);
+    assert!(styled.computed(added).is_none());
+}
